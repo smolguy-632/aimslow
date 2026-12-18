@@ -83,7 +83,7 @@ public final class AimSlowState {
         double range = AimSlowConfig.range;
         Vec3d start = player.getPositionEyes(1.0F);
         Vec3d look = player.getLook(1.0F);
-        Vec3d end = start.addVector(look.x * range, look.y * range, look.z * range);
+        Vec3d end = start.add(look.x * range, look.y * range, look.z * range);
 
         // Cheap AABB sweep first; the block raytrace only runs when a candidate exists.
         AxisAlignedBB area = player.getEntityBoundingBox()
