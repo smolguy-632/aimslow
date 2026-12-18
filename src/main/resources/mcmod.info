@@ -1,0 +1,11 @@
+[{
+    "modid": "${modid}",
+    "name": "${modname}",
+    "description": "Reduces mouse sensitivity while your crosshair is on a visible entity within range, so tracking gets smoother. Reduction amount, range and easing are all configurable.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "authorList": ["smolguy-632"],
+    "credits": "",
+    "dependencies": []
+}]
