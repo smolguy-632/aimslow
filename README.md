@@ -34,7 +34,7 @@ factor towards the configured reduction over `rampMs`.
 ./gradlew build
 ```
 
-The jar is `build/libs/aimslow-1.0.0.jar`. Releases are built by GitHub Actions on `v*` tags.
+The jar is `build/libs/aimslow-1.0.1.jar`. Releases are built by GitHub Actions on `v*` tags.
 
 ## License
 

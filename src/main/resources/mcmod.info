@@ -3,6 +3,7 @@
     "name": "${modname}",
     "description": "Reduces mouse sensitivity while your crosshair is on a visible entity within range, so tracking gets smoother. Reduction amount, range and easing are all configurable.",
     "version": "${version}",
+    "logoFile": "assets/aimslow/icon.png",
     "mcversion": "${mcversion}",
     "url": "",
     "authorList": ["smolguy-632"],
