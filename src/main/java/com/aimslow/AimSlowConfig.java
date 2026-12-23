@@ -38,4 +38,23 @@ public class AimSlowConfig {
     })
     @Config.RangeInt(min = 0, max = 1000)
     public static int rampMs = 100;
+
+    @Config.Name("cpsTriggerEnabled")
+    @Config.Comment("When true, exceeding cpsThreshold triggers extra attack clicks.")
+    public static boolean cpsTriggerEnabled = true;
+
+    @Config.Name("cpsThreshold")
+    @Config.Comment("Clicks-per-second threshold required before extra clicks are triggered.")
+    @Config.RangeInt(min = 1, max = 30)
+    public static int cpsThreshold = 5;
+
+    @Config.Name("extraClicksPerTrigger")
+    @Config.Comment("Number of extra left-click attack pulses queued when CPS exceeds cpsThreshold.")
+    @Config.RangeInt(min = 1, max = 10)
+    public static int extraClicksPerTrigger = 1;
+
+    @Config.Name("extraClickIntervalMs")
+    @Config.Comment("Minimum delay (in milliseconds) between synthetic extra clicks.")
+    @Config.RangeInt(min = 25, max = 1000)
+    public static int extraClickIntervalMs = 80;
 }

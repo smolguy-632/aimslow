@@ -11,11 +11,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Aim Slow — reduces mouse sensitivity while the crosshair is on an entity.
- * <p>
- * The actual work happens in {@link AimSlowState} (target detection + smoothing) and
- * {@link com.aimslow.mixin.EntityTurnMixin} (scaling the mouse deltas); this class only owns
- * the config and the log line.
+ * Aim Slow — reduces mouse sensitivity while the crosshair is on an entity,
+ * and optionally triggers extra attack clicks when CPS exceeds a threshold.
  */
 @Mod(modid = Tags.MODID,
         name = Tags.MODNAME,
@@ -31,9 +28,11 @@ public class AimSlow {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
-        LOGGER.info("Aim Slow loaded (enabled: {}, reduction: {}%, range: {}, ramp: {}ms).",
+        MinecraftForge.EVENT_BUS.register(new CpsTriggerHandler());
+        LOGGER.info("Aim Slow loaded (enabled: {}, reduction: {}%, range: {}, ramp: {}ms, cpsTrigger: {} @ {} CPS).",
                 AimSlowConfig.enabled, AimSlowConfig.reductionPercent,
-                AimSlowConfig.range, AimSlowConfig.rampMs);
+                AimSlowConfig.range, AimSlowConfig.rampMs,
+                AimSlowConfig.cpsTriggerEnabled, AimSlowConfig.cpsThreshold);
     }
 
     @SubscribeEvent

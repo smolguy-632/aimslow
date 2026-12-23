@@ -32,6 +32,16 @@ jobs:
       - name: Build
         run: ./gradlew build --stacktrace
 
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: aimslow-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-javadoc.jar
+          if-no-files-found: error
+
       - name: Collect release artifacts
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
