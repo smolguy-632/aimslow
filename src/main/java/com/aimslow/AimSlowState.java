@@ -6,6 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.scoreboard.ScorePlayerTeam;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
@@ -77,7 +80,9 @@ public final class AimSlowState {
     /**
      * True when a living entity sits on the look ray within the configured range and nothing solid
      * is between the eyes and it. Follows the same picking rules as vanilla's crosshair raytrace,
-     * but at the configurable range instead of vanilla's fixed reach.
+     * but at the configurable range instead of vanilla's fixed reach. Players who share a
+     * scoreboard team with the local player are ignored, so teammates never trigger the
+     * slow-down.
      */
     private static boolean isAimingAtLiving(EntityPlayerSP player) {
         double range = AimSlowConfig.range;
@@ -92,14 +97,14 @@ public final class AimSlowState {
         List<Entity> list = player.world.getEntitiesWithinAABBExcludingEntity(player, area);
 
         double best = Double.MAX_VALUE;
-        boolean found = false;
+        Entity bestEntity = null;
         for (Entity e : list) {
             if (!(e instanceof EntityLivingBase) || !e.isEntityAlive()) {
                 continue;
             }
             AxisAlignedBB bb = e.getEntityBoundingBox().grow(e.getCollisionBorderSize());
             if (bb.contains(start)) {
-                return true; // entity literally at the eyes — trivially visible
+                return !isSameTeamAsMe(e); // entity literally at the eyes — trivially visible
             }
             RayTraceResult hit = bb.calculateIntercept(start, end);
             if (hit == null) {
@@ -108,16 +113,39 @@ public final class AimSlowState {
             double d = start.distanceTo(hit.hitVec);
             if (d < best) {
                 best = d;
-                found = true;
+                bestEntity = e;
             }
         }
-        if (!found) {
-            return false;
+        if (bestEntity == null || isSameTeamAsMe(bestEntity)) {
+            return false; // nothing on the ray, or the target is a teammate
         }
 
         // Line of sight: anything solid closer than the entity means no slow-down.
         RayTraceResult block = player.world.rayTraceBlocks(start, end, false, false, true);
         return block == null || block.typeOfHit == RayTraceResult.Type.MISS
                 || start.distanceTo(block.hitVec) >= best;
+    }
+
+    /**
+     * True when the candidate is a player on the same scoreboard team as the local player.
+     * Players without a team (and servers without scoreboard team data) are never "same
+     * team", so the slow-down keeps its previous behaviour for them.
+     */
+    private static boolean isSameTeamAsMe(Entity candidate) {
+        if (!(candidate instanceof EntityPlayer)) {
+            return false;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayer me = mc.player;
+        if (me == null || mc.world == null) {
+            return false;
+        }
+        Scoreboard scoreboard = mc.world.getScoreboard();
+        if (scoreboard == null) {
+            return false;
+        }
+        ScorePlayerTeam mine = scoreboard.getPlayersTeam(me.getName());
+        ScorePlayerTeam theirs = scoreboard.getPlayersTeam(candidate.getName());
+        return mine != null && mine == theirs;
     }
 }
